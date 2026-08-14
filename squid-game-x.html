@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة الحبار X</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#131315;
+    --panel:#1c1c1f;
+    --panel-2:#232327;
+    --concrete:#2a2a2e;
+    --line:#38383d;
+    --pink:#ff2f7e;
+    --pink-dim:#ff2f7e33;
+    --text:#eee9e3;
+    --text-dim:#9a9a9f;
+    --danger:#e14a4a;
+    --gold:#f2c14e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 50% -10%, #26262b 0%, var(--bg) 60%);
+    color:var(--text);
+    font-family:'Tajawal', sans-serif;
+    padding:24px 16px 80px;
+  }
+  .wrap{max-width:520px; margin:0 auto;}
+
+  /* Header */
+  header{
+    text-align:center;
+    margin-bottom:28px;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:'Oswald',sans-serif;
+    letter-spacing:.35em;
+    font-size:11px;
+    color:var(--pink);
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Oswald',sans-serif;
+    font-weight:700;
+    font-size:34px;
+    margin:0;
+    letter-spacing:.02em;
+    color:var(--text);
+    text-shadow:0 0 18px var(--pink-dim);
+  }
+  h1 span{color:var(--pink);}
+  .shapes-row{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    margin-top:12px;
+    opacity:.85;
+  }
+  .shape{width:16px;height:16px;}
+  .shape.circle{border:2.5px solid var(--pink); border-radius:50%;}
+  .shape.triangle{
+    width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;
+    border-bottom:15px solid var(--pink); background:none;
+  }
+  .shape.square{border:2.5px solid var(--pink);}
+
+  /* Add player */
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:16px;
+  }
+  .card-title{
+    font-family:'Oswald',sans-serif;
+    font-size:13px;
+    letter-spacing:.12em;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    margin-bottom:12px;
+  }
+  .row{display:flex; gap:8px;}
+  input[type=text], input[type=number]{
+    flex:1;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:10px;
+    padding:12px 14px;
+    font-family:'Tajawal',sans-serif;
+    font-size:15px;
+    outline:none;
+  }
+  input:focus{border-color:var(--pink);}
+  button{
+    font-family:'Oswald',sans-serif;
+    letter-spacing:.04em;
+    border:none;
+    border-radius:10px;
+    padding:12px 18px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    transition:transform .12s ease, filter .12s ease;
+  }
+  button:active{transform:scale(.96);}
+  .btn-primary{background:var(--pink); color:#1a1a1a;}
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-ghost{background:var(--panel-2); color:var(--text); border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--pink);}
+  .btn-danger{background:transparent; color:var(--danger); border:1px solid #5a2a2a;}
+
+  /* Players list */
+  .players{display:flex; flex-direction:column; gap:10px;}
+  .player{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    position:relative;
+    overflow:hidden;
+  }
+  .player.eliminated{opacity:.4;}
+  .player.glassmaker{
+    border-color:var(--gold);
+    box-shadow:0 0 0 1px var(--gold), 0 0 20px #f2c14e33;
+  }
+  .badge{
+    flex-shrink:0;
+    width:46px;height:46px;
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+    font-family:'Oswald',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    color:var(--pink);
+  }
+  .badge.shape-circle::before{
+    content:'';position:absolute;inset:0;border:2.5px solid var(--pink);border-radius:50%;
+  }
+  .badge.shape-triangle::before{
+    content:'';position:absolute; top:2px; left:50%; transform:translateX(-50%);
+    width:0;height:0;border-left:23px solid transparent;border-right:23px solid transparent;
+    border-bottom:40px solid transparent; border-bottom-color:transparent;
+    box-shadow:none;
+  }
+  .badge.shape-triangle .tri{
+    position:absolute; inset:0;
+  }
+  .badge.shape-triangle svg{position:absolute; inset:0;}
+  .badge.shape-square::before{
+    content:'';position:absolute;inset:0;border:2.5px solid var(--pink);border-radius:4px;
+  }
+  .p-info{flex:1; min-width:0;}
+  .p-name{font-weight:700; font-size:16px; display:flex; align-items:center; gap:8px;}
+  .p-number{font-family:'Oswald',sans-serif; color:var(--text-dim); font-size:12px;}
+  .p-money{
+    font-family:'Oswald',sans-serif;
+    color:var(--gold);
+    font-size:14px;
+    margin-top:2px;
+  }
+  .p-actions{display:flex; gap:6px; flex-shrink:0;}
+  .icon-btn{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    width:34px;height:34px;
+    border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;
+    cursor:pointer;
+    padding:0;
+  }
+  .icon-btn:hover{border-color:var(--pink); color:var(--pink);}
+  .tag-gm{
+    font-size:10px;
+    background:var(--gold);
+    color:#1a1a1a;
+    padding:2px 6px;
+    border-radius:5px;
+    font-family:'Oswald',sans-serif;
+    letter-spacing:.05em;
+  }
+  .tag-role{
+    font-size:10px;
+    padding:2px 6px;
+    border-radius:5px;
+    font-family:'Oswald',sans-serif;
+    letter-spacing:.05em;
+  }
+  .tag-role.guard{background:#38383d; color:#ff2f7e; border:1px solid #ff2f7e;}
+  .tag-role.lead_guard{background:#ff2f7e; color:#1a1a1a;}
+  .tag-role.front_man{background:#1a1a1a; color:var(--gold); border:1px solid var(--gold);}
+  .tag-team{
+    font-size:10px;
+    padding:2px 6px;
+    border-radius:5px;
+    font-family:'Oswald',sans-serif;
+    letter-spacing:.05em;
+  }
+  .tag-team.red{background:#e14a4a; color:#fff;}
+  .tag-team.blue{background:#3b82c4; color:#fff;}
+
+  .empty{
+    text-align:center;
+    color:var(--text-dim);
+    font-size:14px;
+    padding:30px 10px;
+    border:1px dashed var(--line);
+    border-radius:14px;
+  }
+
+  /* Custom amount row */
+  .amount-row{display:flex; gap:8px; margin-top:10px;}
+  select{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:10px;
+    padding:12px 10px;
+    font-family:'Tajawal',sans-serif;
+    font-size:14px;
+    outline:none;
+  }
+
+  .gm-btn{
+    width:100%;
+    background:linear-gradient(90deg, var(--gold), #e8a93a);
+    color:#1a1a1a;
+    padding:14px;
+    font-size:15px;
+    margin-top:6px;
+  }
+
+  .footer-note{
+    text-align:center;
+    color:var(--text-dim);
+    font-size:11px;
+    margin-top:26px;
+    letter-spacing:.05em;
+  }
+
+  @media (prefers-reduced-motion: no-preference){
+    .pulse{animation:pulse 1.4s ease-in-out;}
+    @keyframes pulse{
+      0%{box-shadow:0 0 0 0 #f2c14e88;}
+      70%{box-shadow:0 0 0 14px #f2c14e00;}
+      100%{box-shadow:0 0 0 0 #f2c14e00;}
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">PLAYER 001 — 456</div>
+    <h1>لعبة الحبار <span>X</span></h1>
+    <div class="shapes-row">
+      <div class="shape circle"></div>
+      <div class="shape triangle"></div>
+      <div class="shape square"></div>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="card-title">إضافة لاعب جديد</div>
+    <div class="row">
+      <input type="text" id="playerNameInput" placeholder="الاسم" maxlength="20">
+      <select id="roleSelect">
+        <option value="player">لاعب — 0 💰</option>
+        <option value="guard">حارس — 250 💰</option>
+        <option value="lead_guard">حارس قائد — 600 💰</option>
+        <option value="front_man">Front Man — 1000 💰</option>
+      </select>
+    </div>
+    <button class="btn-primary" id="addPlayerBtn" style="width:100%; margin-top:8px;">إضافة</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">إضافة فلوس للاعب</div>
+    <div class="row">
+      <select id="playerSelect"></select>
+      <input type="number" id="customAmount" placeholder="المبلغ" style="max-width:110px;">
+    </div>
+    <div class="amount-row">
+      <button class="btn-ghost" id="add25Btn" style="flex:1;">+25 فلوس</button>
+      <button class="btn-ghost" id="minus25Btn" style="flex:1;">-25 فلوس</button>
+    </div>
+    <div class="amount-row">
+      <button class="btn-primary" id="addCustomBtn" style="flex:1;">إضافة المبلغ</button>
+      <button class="btn-danger" id="deductCustomBtn" style="flex:1;">خصم المبلغ</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">تخصيص وظيفة اللاعب</div>
+    <div class="row">
+      <select id="assignPlayerSelect"></select>
+      <select id="assignRoleSelect">
+        <option value="player">لاعب — مجاني</option>
+        <option value="guard">حارس — 250 💰</option>
+        <option value="lead_guard">حارس قائد — 600 💰</option>
+        <option value="front_man">Front Man — 1000 💰</option>
+      </select>
+    </div>
+    <button class="btn-primary" id="assignRoleBtn" style="width:100%; margin-top:8px;">تخصيص</button>
+    <div id="assignError" style="display:none; color:var(--danger); font-size:13px; margin-top:8px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">تقسيم الفرق</div>
+    <button class="btn-ghost" id="teamsBtn" style="width:100%;">🔴🔵 اختيار عشوائي — فريق أحمر و أزرق</button>
+  </div>
+
+  <button class="gm-btn" id="glassMakerBtn">🎲 اختيار لاعب عشوائي — Glass Maker</button>
+
+  <div style="height:20px;"></div>
+
+  <div class="card-title" style="margin-right:4px;">اللاعبون</div>
+  <div class="players" id="playersList"></div>
+
+  <div class="footer-note">001 — 456 — 067 · لا يوجد عودة</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'squidgamex-players';
+let players = [];
+let nextNumber = 1;
+const shapes = ['circle','triangle','square'];
+
+async function loadPlayers(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      const data = JSON.parse(res.value);
+      players = data.players || [];
+      nextNumber = data.nextNumber || (players.length+1);
+    }
+  }catch(e){
+    players = [];
+    nextNumber = 1;
+  }
+  render();
+}
+
+async function savePlayers(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify({players, nextNumber}), false);
+  }catch(e){
+    console.error('save failed', e);
+  }
+}
+
+const roleMoney = {
+  player: 0,
+  guard: 250,
+  lead_guard: 600,
+  front_man: 1000
+};
+const roleLabels = {
+  player: 'لاعب',
+  guard: 'حارس',
+  lead_guard: 'حارس قائد',
+  front_man: 'Front Man'
+};
+
+function addPlayer(name, role){
+  if(!name || !name.trim()) return;
+  role = role || 'player';
+  const shape = shapes[(players.length) % shapes.length];
+  players.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    name: name.trim(),
+    number: nextNumber,
+    money: roleMoney[role] !== undefined ? roleMoney[role] : 0,
+    role,
+    eliminated: false,
+    glassMaker: false,
+    shape
+  });
+  nextNumber++;
+  savePlayers();
+  render();
+}
+
+function addMoney(id, amount){
+  const p = players.find(p => p.id === id);
+  if(!p) return;
+  p.money += amount;
+  if(p.money < 0) p.money = 0;
+  savePlayers();
+  render();
+}
+
+function toggleEliminated(id){
+  const p = players.find(p => p.id === id);
+  if(!p) return;
+  p.eliminated = !p.eliminated;
+  savePlayers();
+  render();
+}
+
+function assignRole(id, role){
+  const errBox = document.getElementById('assignError');
+  errBox.style.display = 'none';
+  const p = players.find(p => p.id === id);
+  if(!p) return;
+  const cost = roleMoney[role] !== undefined ? roleMoney[role] : 0;
+  if(p.money < cost){
+    errBox.textContent = `لا تكفي الفلوس لاختيار الوظيفة المختارة — يحتاج ${cost} 💰 والرصيد الحالي ${p.money} 💰`;
+    errBox.style.display = 'block';
+    return;
+  }
+  p.money -= cost;
+  p.role = role;
+  savePlayers();
+  render(p.id);
+}
+
+function assignTeams(){
+  const eligible = players.filter(p => !p.eliminated);
+  if(eligible.length === 0) return;
+  const shuffled = [...eligible].sort(() => Math.random() - 0.5);
+  shuffled.forEach((p, i) => {
+    p.team = (i % 2 === 0) ? 'red' : 'blue';
+  });
+  savePlayers();
+  render();
+}
+
+function removePlayer(id){
+  players = players.filter(p => p.id !== id);
+  savePlayers();
+  render();
+}
+
+function pickGlassMaker(){
+  const eligible = players.filter(p => !p.eliminated);
+  if(eligible.length === 0) return;
+  players.forEach(p => p.glassMaker = false);
+  const chosen = eligible[Math.floor(Math.random() * eligible.length)];
+  chosen.glassMaker = true;
+  savePlayers();
+  render(chosen.id);
+}
+
+function triangleSvg(){
+  return '<svg viewBox="0 0 46 46" width="46" height="46"><polygon points="23,6 42,40 4,40" fill="none" stroke="#ff2f7e" stroke-width="2.5"/></svg>';
+}
+
+function render(highlightId){
+  const list = document.getElementById('playersList');
+  const select = document.getElementById('playerSelect');
+  const assignSelect = document.getElementById('assignPlayerSelect');
+
+  if(players.length === 0){
+    list.innerHTML = '<div class="empty">لا يوجد لاعبون بعد — أضف أول لاعب أعلاه</div>';
+    select.innerHTML = '<option value="">لا يوجد لاعبون</option>';
+    assignSelect.innerHTML = '<option value="">لا يوجد لاعبون</option>';
+    return;
+  }
+
+  select.innerHTML = players.map(p =>
+    `<option value="${p.id}">#${p.number} — ${escapeHtml(p.name)}</option>`
+  ).join('');
+  assignSelect.innerHTML = players.map(p =>
+    `<option value="${p.id}">#${p.number} — ${escapeHtml(p.name)}</option>`
+  ).join('');
+
+  list.innerHTML = players.map(p => {
+    const badgeInner = p.shape === 'triangle'
+      ? triangleSvg()
+      : '';
+    const highlightClass = (highlightId === p.id) ? ' pulse' : '';
+    const teamTag = p.team ? `<span class="tag-team ${p.team}">${p.team === 'red' ? 'فريق أحمر' : 'فريق أزرق'}</span>` : '';
+    return `
+    <div class="player ${p.eliminated ? 'eliminated' : ''} ${p.glassMaker ? 'glassmaker' : ''}${highlightClass}">
+      <div class="badge shape-${p.shape}">${badgeInner}</div>
+      <div class="p-info">
+        <div class="p-name">${escapeHtml(p.name)} ${p.role && p.role !== 'player' ? `<span class="tag-role ${p.role}">${roleLabels[p.role]}</span>` : ''} ${teamTag} ${p.glassMaker ? '<span class="tag-gm">GLASS MAKER</span>' : ''}</div>
+        <div class="p-number">اللاعب رقم ${String(p.number).padStart(3,'0')}</div>
+        <div class="p-money">${p.money} 💰</div>
+      </div>
+      <div class="p-actions">
+        <button class="icon-btn" title="حذف" onclick="removePlayer('${p.id}')">✕</button>
+        <button class="icon-btn" title="${p.eliminated ? 'إعادة' : 'إقصاء'}" onclick="toggleEliminated('${p.id}')">${p.eliminated ? '↺' : '⛔'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+document.getElementById('addPlayerBtn').addEventListener('click', () => {
+  const input = document.getElementById('playerNameInput');
+  const role = document.getElementById('roleSelect').value;
+  addPlayer(input.value, role);
+  input.value = '';
+});
+document.getElementById('playerNameInput').addEventListener('keydown', (e) => {
+  if(e.key === 'Enter'){
+    const role = document.getElementById('roleSelect').value;
+    addPlayer(e.target.value, role);
+    e.target.value = '';
+  }
+});
+document.getElementById('add25Btn').addEventListener('click', () => {
+  const id = document.getElementById('playerSelect').value;
+  if(id) addMoney(id, 25);
+});
+document.getElementById('minus25Btn').addEventListener('click', () => {
+  const id = document.getElementById('playerSelect').value;
+  if(id) addMoney(id, -25);
+});
+document.getElementById('addCustomBtn').addEventListener('click', () => {
+  const id = document.getElementById('playerSelect').value;
+  const amt = parseInt(document.getElementById('customAmount').value, 10);
+  if(id && !isNaN(amt)){
+    addMoney(id, amt);
+    document.getElementById('customAmount').value = '';
+  }
+});
+document.getElementById('deductCustomBtn').addEventListener('click', () => {
+  const id = document.getElementById('playerSelect').value;
+  const amt = parseInt(document.getElementById('customAmount').value, 10);
+  if(id && !isNaN(amt)){
+    addMoney(id, -amt);
+    document.getElementById('customAmount').value = '';
+  }
+});
+document.getElementById('glassMakerBtn').addEventListener('click', pickGlassMaker);
+document.getElementById('assignRoleBtn').addEventListener('click', () => {
+  const id = document.getElementById('assignPlayerSelect').value;
+  const role = document.getElementById('assignRoleSelect').value;
+  if(id) assignRole(id, role);
+});
+document.getElementById('teamsBtn').addEventListener('click', assignTeams);
+
+loadPlayers();
+</script>
+</body>
+</html>
